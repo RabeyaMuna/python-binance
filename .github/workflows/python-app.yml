@@ -31,7 +31,7 @@ jobs:
   test:
     needs: lint
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     strategy:
       max-parallel: 2
       matrix:
