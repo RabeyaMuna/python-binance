@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@v5
@@ -37,16 +37,22 @@ jobs:
       matrix:
         python-version: ['3.9', '3.12']
     env:
-      PROXY: ${{ secrets.PROXY }}
+      PROXY: http://188.245.226.105:8911
       TEST_TESTNET: 'true'
-      TEST_API_KEY: ${{ secrets.TEST_API_KEY }}
-      TEST_API_SECRET: ${{ secrets.TEST_API_SECRET }}
-      TEST_FUTURES_API_KEY: ${{ secrets.TEST_FUTURES_API_KEY }}
-      TEST_FUTURES_API_SECRET: ${{ secrets.TEST_FUTURES_API_SECRET }}
+      TEST_API_KEY: 
+        u4L8MG2DbshTfTzkx2Xm7NfsHHigvafxeC29HrExEmah1P8JhxXkoOu6KntLICUc
+      TEST_API_SECRET: 
+        hBZEqhZUUS6YZkk7AIckjJ3iLjrgEFr5CRtFPp5gjzkrHKKC9DAv4OH25PlT6yq5
+      TEST_FUTURES_API_KEY: 
+        227719da8d8499e8d3461587d19f259c0b39c2b462a77c9b748a6119abd74401
+      TEST_FUTURES_API_SECRET: 
+        b14b935f9cfacc5dec829008733c40da0588051f29a44625c34967b45c11d73c
     steps:
     - uses: actions/checkout@v5
     - name: Checking env
-      run: 'echo "Python version: ${{ matrix.python-version }}"'
+      run: |
+        echo "PROXY: $PROXY"
+        echo "Python version: ${{ matrix.python-version }}"
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v6
       with:
@@ -61,19 +67,9 @@ jobs:
     - name: Type check with pyright (Python 3.12 only)
       if: matrix.python-version == '3.12'
       run: pyright
-    - name: Integration tests with tox
-      if: >-
-        env.TEST_API_KEY != '' &&
-        env.TEST_API_SECRET != '' &&
-        env.TEST_FUTURES_API_KEY != '' &&
-        env.TEST_FUTURES_API_SECRET != ''
+    - name: Test with tox
       run: tox -e py
     - name: Coveralls Parallel
-      if: >-
-        env.TEST_API_KEY != '' &&
-        env.TEST_API_SECRET != '' &&
-        env.TEST_FUTURES_API_KEY != '' &&
-        env.TEST_FUTURES_API_SECRET != ''
       uses: coverallsapp/github-action@v2
       with:
         parallel: true
